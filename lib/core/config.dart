@@ -19,11 +19,13 @@ class AppConfig {
   /// Supabase loyiha manzili.
   /// Masalan: 'https://abcdefghijklm.supabase.co'
   /// Supabase Dashboard -> Project Settings -> API -> Project URL
-  static const String supabaseUrl = '';
+  static const String supabaseUrl = 'https://ylnjvydsyjlenhkarlfx.supabase.co';
+  
 
   /// Supabase anon (public) kaliti.
   /// Supabase Dashboard -> Project Settings -> API -> Project API keys -> anon public
-  static const String supabaseAnonKey = '';
+  static const String supabaseAnonKey ='sb_publishable_F8CQ4mz2BAM9IZpBK2YpMQ_BZD90ib5';
+  
 
   /// Storage bucket nomlari (supabase_schema.sql bilan bir xil bo'lishi kerak).
   static const String coversBucket = 'covers';
