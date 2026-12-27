@@ -572,7 +572,7 @@ class SupabaseAppRepository implements AppRepository {
   Future<List<Work>> fetchPublishedWorks() async {
     final data = await _client
         .from('works')
-        .select('*, profiles(*), chapters(*)')
+        .select('*, profiles!works_author_id_fkey(*), chapters(*)')
         .eq('status', 'published')
         .order('created_at', ascending: false);
     return (data as List<dynamic>)
@@ -585,7 +585,7 @@ class SupabaseAppRepository implements AppRepository {
   Future<List<Work>> fetchMyWorks(String userId) async {
     final data = await _client
         .from('works')
-        .select('*, profiles(*), chapters(*)')
+        .select('*, profiles!works_author_id_fkey(*), chapters(*)')
         .eq('author_id', userId)
         .order('created_at', ascending: false);
     return (data as List<dynamic>)
@@ -650,7 +650,7 @@ class SupabaseAppRepository implements AppRepository {
 
     final fresh = await _client
         .from('works')
-        .select('*, profiles(*), chapters(*)')
+        .select('*, profiles!works_author_id_fkey(*), chapters(*)')
         .eq('id', workId)
         .single();
     return Work.fromJson(fresh);
