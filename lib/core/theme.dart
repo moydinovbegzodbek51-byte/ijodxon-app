@@ -1,3 +1,4 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ilova va mutolaa rejimi mavzulari.
@@ -20,36 +21,70 @@ enum ReadingThemeMode {
   }
 }
 
-/// Ranglar palitrasi — issiq, adabiy, zamonaviy Material 3 dizayn.
+/// Ranglar palitrasi — issiq, adabiy, sokin Material 3 dizayn.
 class AppTheme {
   AppTheme._();
 
   // Yorug' mavzu ranglari
   static const Color lightBg = Color(0xFFFAF7F2);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceAlt = Color(0xFFF1ECE3);
-  static const Color lightPrimary = Color(0xFF1B5E52);
-  static const Color lightSecondary = Color(0xFFC27F32);
-  static const Color lightText = Color(0xFF1F2421);
-  static const Color lightMuted = Color(0xFF636B66);
+  static const Color lightSurfaceAlt = Color(0xFFF1ECE2);
+  static const Color lightPrimary = Color(0xFF1B5E4B);
+  static const Color lightSecondary = Color(0xFFC89B3C);
+  static const Color lightText = Color(0xFF1E2421);
+  static const Color lightMuted = Color(0xFF646C67);
 
   // Sepia (iliq qog'oz) mavzusi ranglari
-  static const Color sepiaBg = Color(0xFFF3E7D3);
+  static const Color sepiaBg = Color(0xFFF2E7D3);
   static const Color sepiaSurface = Color(0xFFFAF1E2);
-  static const Color sepiaSurfaceAlt = Color(0xFFE9D8BE);
+  static const Color sepiaSurfaceAlt = Color(0xFFE7D6BC);
   static const Color sepiaPrimary = Color(0xFF7D4427);
-  static const Color sepiaSecondary = Color(0xFF4F6B50);
+  static const Color sepiaSecondary = Color(0xFFC89B3C);
   static const Color sepiaText = Color(0xFF35281E);
   static const Color sepiaMuted = Color(0xFF6D5846);
 
   // Tungi mavzu ranglari
-  static const Color darkBg = Color(0xFF121514);
-  static const Color darkSurface = Color(0xFF1B201E);
-  static const Color darkSurfaceAlt = Color(0xFF242B28);
-  static const Color darkPrimary = Color(0xFF64B5A3);
-  static const Color darkSecondary = Color(0xFFDDA25E);
-  static const Color darkText = Color(0xFFEAE4D9);
+  static const Color darkBg = Color(0xFF121614);
+  static const Color darkSurface = Color(0xFF1A201D);
+  static const Color darkSurfaceAlt = Color(0xFF232B27);
+  static const Color darkPrimary = Color(0xFF62B89F);
+  static const Color darkSecondary = Color(0xFFD9AE54);
+  static const Color darkText = Color(0xFFEBE5DA);
   static const Color darkMuted = Color(0xFFA0ABA5);
+
+  /// Kitob sarlavhalari va mutolaa matni uchun `Lora` serif shrifti.
+  static TextStyle serifStyle({
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    double? height,
+    double? letterSpacing,
+  }) {
+    return GoogleFonts.lora(
+      color: color,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      height: height,
+      letterSpacing: letterSpacing,
+    );
+  }
+
+  /// Interfeys uchun `Plus Jakarta Sans` shrifti.
+  static TextStyle uiStyle({
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    double? height,
+    double? letterSpacing,
+  }) {
+    return GoogleFonts.plusJakartaSans(
+      color: color,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      height: height,
+      letterSpacing: letterSpacing,
+    );
+  }
 
   static ThemeData buildTheme(ReadingThemeMode mode) {
     switch (mode) {
@@ -109,21 +144,31 @@ class AppTheme {
       onSurface: onSurface,
       surfaceContainerHighest: surfaceContainer,
       onSurfaceVariant: mutedText,
-      outlineVariant: onSurface.withValues(alpha: isDark ? 0.14 : 0.10),
+      outlineVariant: onSurface.withValues(alpha: isDark ? 0.14 : 0.09),
     );
 
-    final baseTextTheme = ThemeData(brightness: brightness).textTheme.apply(
-          bodyColor: onSurface,
-          displayColor: onSurface,
-        );
+    final baseTextTheme = GoogleFonts.plusJakartaSansTextTheme(
+      ThemeData(brightness: brightness).textTheme,
+    ).apply(
+      bodyColor: onSurface,
+      displayColor: onSurface,
+    );
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffoldBg,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
       textTheme: baseTextTheme.copyWith(
-        headlineMedium: baseTextTheme.headlineMedium?.copyWith(
+        headlineMedium: GoogleFonts.lora(
+          color: onSurface,
+          fontSize: 28,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.4,
         ),
@@ -135,11 +180,11 @@ class AppTheme {
           fontWeight: FontWeight.w600,
         ),
         bodyLarge: baseTextTheme.bodyLarge?.copyWith(
-          height: 1.45,
+          height: 1.48,
         ),
         bodyMedium: baseTextTheme.bodyMedium?.copyWith(
           color: mutedText,
-          height: 1.4,
+          height: 1.42,
         ),
       ),
       appBarTheme: AppBarTheme(
@@ -148,9 +193,9 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0.5,
         centerTitle: false,
-        titleTextStyle: TextStyle(
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           color: onSurface,
-          fontSize: 20,
+          fontSize: 19,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
         ),
@@ -162,20 +207,20 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(
-            color: onSurface.withValues(alpha: isDark ? 0.08 : 0.06),
+            color: onSurface.withValues(alpha: isDark ? 0.09 : 0.06),
           ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
-        indicatorColor: primary.withValues(alpha: isDark ? 0.24 : 0.14),
+        indicatorColor: primary.withValues(alpha: isDark ? 0.24 : 0.13),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         height: 68,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontSize: 12,
+          return GoogleFonts.plusJakartaSans(
+            fontSize: 11.5,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected ? primary : mutedText,
           );
@@ -191,12 +236,12 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: surfaceContainer,
         selectedColor: primary,
-        labelStyle: TextStyle(
+        labelStyle: GoogleFonts.plusJakartaSans(
           color: onSurface,
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
-        secondaryLabelStyle: TextStyle(
+        secondaryLabelStyle: GoogleFonts.plusJakartaSans(
           color: colorScheme.onPrimary,
           fontSize: 13,
           fontWeight: FontWeight.w600,
@@ -237,7 +282,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(
+          textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -251,7 +296,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(
+          textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),

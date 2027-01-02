@@ -6,9 +6,15 @@ class AppConstants {
 
   static const String allCategory = 'Barchasi';
 
+  static const String filterAllSources = 'Barchasi';
+  static const String filterOfficial = 'Rasmiy kutubxona';
+  static const String filterCommunity = 'Ijodkorlar';
+
   static const List<String> categories = [
-    'Kitoblar',
-    "She'rlar",
+    'Milliy adabiyot',
+    'Jahon adabiyoti',
+    'Mumtoz adabiyot',
+    "She'riyat",
     'Hikoyalar',
     'Romanlar',
     'Ilmiy-ommabop',
@@ -42,12 +48,17 @@ class AppConstants {
   /// Kategoriya uchun mos ikonka.
   static IconData categoryIcon(String category) {
     switch (category) {
-      case 'Kitoblar':
+      case 'Milliy adabiyot':
         return Icons.menu_book_rounded;
+      case 'Jahon adabiyoti':
+        return Icons.public_rounded;
+      case 'Mumtoz adabiyot':
+        return Icons.history_edu_rounded;
+      case "She'riyat":
       case "She'rlar":
         return Icons.auto_awesome_rounded;
       case 'Hikoyalar':
-        return Icons.history_edu_rounded;
+        return Icons.article_rounded;
       case 'Romanlar':
         return Icons.collections_bookmark_rounded;
       case 'Ilmiy-ommabop':
@@ -62,14 +73,14 @@ class AppConstants {
   /// Muqova rasmi yuklanmaganda ishlatiladigan badiiy gradient palitralar.
   /// Supabase cover_url maydonida 'gradient:0' formatida saqlanishi mumkin.
   static const List<List<Color>> coverGradients = [
-    [Color(0xFF1B5E52), Color(0xFF0E332C)], // Chuqur zumrad
-    [Color(0xFF8B3A2B), Color(0xFF4A1B14)], // Issiq terrakota
-    [Color(0xFF284266), Color(0xFF15243A)], // Tungi ko'k
-    [Color(0xFF6B4C2A), Color(0xFF3A2715)], // Qadimiy charm
-    [Color(0xFF4A3768), Color(0xFF251A38)], // Binafsha shom
-    [Color(0xFF355C45), Color(0xFF1C3326)], // O'rmon yashili
-    [Color(0xFF7D4E38), Color(0xFF46271A)], // Mis va oltin
-    [Color(0xFF2A5865), Color(0xFF132D36)], // Dengiz moviysi
+    [Color(0xFF1B5E4B), Color(0xFF0E352A)], // Ijodxon zumrad
+    [Color(0xFF8B3A2B), Color(0xFF4C1C14)], // Issiq terrakota
+    [Color(0xFF233D5E), Color(0xFF112136)], // Tungi moviy
+    [Color(0xFF6B4C2A), Color(0xFF392513)], // Qadimiy charm
+    [Color(0xFF4A3768), Color(0xFF241A36)], // Binafsha shom
+    [Color(0xFF2E5947), Color(0xFF183026)], // O'rmon yashili
+    [Color(0xFF8C6226), Color(0xFF4B3312)], // Oltin mis
+    [Color(0xFF265564), Color(0xFF122C35)], // Samarqand firuzasi
   ];
 
   static const List<String> coverGradientNames = [
@@ -79,8 +90,8 @@ class AppConstants {
     'Charm',
     'Shom',
     "O'rmon",
-    'Mis',
-    'Moviy',
+    'Oltin',
+    'Firuza',
   ];
 
   static List<Color> gradientForKey(String? coverUrl, String seed) {

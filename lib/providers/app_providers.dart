@@ -233,6 +233,29 @@ class WorksState {
   final bool isLoading;
   final String? error;
 
+  List<Work> get officialWorks =>
+      items.where((w) => w.isOfficial).toList()
+        ..sort((a, b) => (b.likesCount * 2 + b.viewsCount)
+            .compareTo(a.likesCount * 2 + a.viewsCount));
+
+  List<Work> get communityWorks =>
+      items.where((w) => !w.isOfficial).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  List<Work> get milliyWorks =>
+      items
+          .where(
+            (w) =>
+                w.category == 'Milliy adabiyot' ||
+                w.category == 'Mumtoz adabiyot',
+          )
+          .toList()
+        ..sort((a, b) => b.likesCount.compareTo(a.likesCount));
+
+  List<Work> get jahonWorks =>
+      items.where((w) => w.category == 'Jahon adabiyoti').toList()
+        ..sort((a, b) => b.likesCount.compareTo(a.likesCount));
+
   List<Work> get newestWorks => [...items]
     ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
@@ -240,7 +263,10 @@ class WorksState {
     ..sort((a, b) => (b.likesCount * 2 + b.viewsCount)
         .compareTo(a.likesCount * 2 + a.viewsCount));
 
-  List<Work> get featuredWorks => popularWorks.take(3).toList();
+  List<Work> get featuredWorks {
+    final official = officialWorks;
+    return (official.isNotEmpty ? official : popularWorks).take(4).toList();
+  }
 
   Work? findById(String id) {
     for (final w in items) {
@@ -513,21 +539,25 @@ class SearchFilterState {
     this.query = '',
     this.category = AppConstants.allCategory,
     this.contentType = 'Barchasi',
+    this.sourceFilter = AppConstants.filterAllSources,
   });
 
   final String query;
   final String category;
   final String contentType;
+  final String sourceFilter;
 
   SearchFilterState copyWith({
     String? query,
     String? category,
     String? contentType,
+    String? sourceFilter,
   }) {
     return SearchFilterState(
       query: query ?? this.query,
       category: category ?? this.category,
       contentType: contentType ?? this.contentType,
+      sourceFilter: sourceFilter ?? this.sourceFilter,
     );
   }
 }
@@ -539,6 +569,8 @@ class SearchFilterNotifier extends Notifier<SearchFilterState> {
   void setQuery(String query) => state = state.copyWith(query: query);
   void setCategory(String category) => state = state.copyWith(category: category);
   void setContentType(String type) => state = state.copyWith(contentType: type);
+  void setSourceFilter(String source) =>
+      state = state.copyWith(sourceFilter: source);
   void clearFilters() => state = const SearchFilterState();
 }
 
@@ -553,6 +585,12 @@ final filteredWorksProvider = Provider<List<Work>>((ref) {
   final q = filter.query.trim().toLowerCase();
 
   return works.where((w) {
+    if (filter.sourceFilter == AppConstants.filterOfficial && !w.isOfficial) {
+      return false;
+    }
+    if (filter.sourceFilter == AppConstants.filterCommunity && w.isOfficial) {
+      return false;
+    }
     if (filter.category != AppConstants.allCategory &&
         w.category != filter.category) {
       return false;

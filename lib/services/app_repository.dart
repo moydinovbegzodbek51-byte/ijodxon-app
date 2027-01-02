@@ -277,6 +277,18 @@ class DemoAppRepository implements AppRepository {
       );
     }
 
+    final totalWords = chapters.fold<int>(
+      0,
+      (sum, c) =>
+          sum +
+          c.content
+              .trim()
+              .split(RegExp(r'\s+'))
+              .where((w) => w.isNotEmpty)
+              .length,
+    );
+    final readingMinutes = (totalWords / 180).ceil().clamp(1, 999);
+
     final existingIdx = _works.indexWhere((w) => w.id == workId);
     final work = existingIdx >= 0
         ? _works[existingIdx].copyWith(
@@ -287,6 +299,7 @@ class DemoAppRepository implements AppRepository {
             contentType: input.contentType,
             tags: input.tags,
             status: input.status,
+            readingTimeMinutes: readingMinutes,
             chapters: chapters,
             author: author,
           )
@@ -301,6 +314,8 @@ class DemoAppRepository implements AppRepository {
             contentType: input.contentType,
             tags: input.tags,
             status: input.status,
+            readingTimeMinutes: readingMinutes,
+            isOfficial: false,
             likesCount: 0,
             viewsCount: 0,
             createdAt: now,
@@ -610,6 +625,18 @@ class SupabaseAppRepository implements AppRepository {
       coverUrl = _client.storage.from(AppConfig.coversBucket).getPublicUrl(fileName);
     }
 
+    final totalWords = input.chapters.fold<int>(
+      0,
+      (sum, c) =>
+          sum +
+          c.content
+              .trim()
+              .split(RegExp(r'\s+'))
+              .where((w) => w.isNotEmpty)
+              .length,
+    );
+    final readingMinutes = (totalWords / 180).ceil().clamp(1, 999);
+
     final payload = <String, dynamic>{
       'author_id': user.id,
       'title': input.title.trim(),
@@ -619,6 +646,8 @@ class SupabaseAppRepository implements AppRepository {
       'content_type': input.contentType,
       'tags': input.tags,
       'status': input.status,
+      'language': 'uz',
+      'reading_time_minutes': readingMinutes,
       'updated_at': DateTime.now().toIso8601String(),
     };
 

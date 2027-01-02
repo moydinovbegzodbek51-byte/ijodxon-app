@@ -3,11 +3,22 @@ import '../models/comment.dart';
 import '../models/profile.dart';
 import '../models/work.dart';
 
-/// Demo rejim uchun boy o'zbek adabiy namuna ma'lumotlari.
+/// Demo rejim uchun boy o'zbek va jahon adabiy namuna ma'lumotlari.
 class MockData {
   MockData._();
 
+  static final UserProfile officialCurator = UserProfile(
+    id: 'official-ijodxon',
+    username: 'ijodxon_rasmiy',
+    fullName: 'Ijodxon rasmiy',
+    bio:
+        "O'zbek va jahon adabiyotining sara jamoat mulki asarlari to'plami.",
+    isAdmin: true,
+    createdAt: DateTime(2025, 1, 1),
+  );
+
   static final List<UserProfile> authors = [
+    officialCurator,
     UserProfile(
       id: 'author-aziza',
       username: 'aziza_karimova',
@@ -40,20 +51,363 @@ class MockData {
           "Bolalar adabiyoti muallifi. Kichkintoylar uchun mehr, do'stlik va jasorat haqidagi ertaklar yarataman.",
       createdAt: DateTime(2025, 6, 1),
     ),
-    UserProfile(
-      id: 'author-malika',
-      username: 'malika_rustam',
-      fullName: 'Malika Rustamova',
-      bio:
-          "Tarixiy romanlar va badiiy esselar yozuvchisi. Buxoro va Xorazm o'tmishidan ilhom olaman.",
-      createdAt: DateTime(2025, 1, 18),
-    ),
   ];
 
   static UserProfile _authorById(String id) =>
       authors.firstWhere((a) => a.id == id, orElse: () => authors.first);
 
   static final List<Work> initialWorks = [
+    // ================= RASMIY KUTUBXONA (KLASSIKLAR) =================
+    Work(
+      id: 'official-navoiy',
+      authorId: officialCurator.id,
+      author: officialCurator,
+      authorNameOverride: 'Alisher Navoiy',
+      title: 'Xazoyin ul-maoniy: Saralangan g‘azallar',
+      description:
+          "Buyuk o‘zbek shoiri va mutafakkiri Alisher Navoiyning insonparvarlik, ilm, mehr va komillik haqidagi saralangan g‘azal hamda ruboiylari.",
+      coverUrl: 'gradient:0',
+      category: 'Mumtoz adabiyot',
+      contentType: "She'r",
+      tags: ['navoiy', 'mumtoz', 'gazal', 'ruboiy'],
+      status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 12,
+      isOfficial: true,
+      likesCount: 842,
+      viewsCount: 6420,
+      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      chapters: [
+        Chapter(
+          id: 'ch-nav-1',
+          workId: 'official-navoiy',
+          title: '1. Ko‘ngul va mehr ruboiylari',
+          orderIndex: 0,
+          createdAt: DateTime.now().subtract(const Duration(days: 1)),
+          content: '''
+G‘urbatda g‘arib shodmon bo‘lmas emish,
+El anga shafiq-u mehribon bo‘lmas emish.
+Oltin qafas ichra gar qizil gul butsa,
+Bulbulga tikandek oshiyon bo‘lmas emish.
+
+Kamol et kasbkim, olam uyidin
+Senga farz o‘lmag‘ay g‘amnok chiqmoq.
+Jahondin notamom o‘tmak biaynih,
+Erur hammomdin nopok chiqmoq.
+
+So‘z guharidurki, bahr aro ko‘p erur,
+Lekin aning bahosi odam aro xo‘b erur.
+Kimki yaxshi so‘z bilan ko‘ngil ovlasa,
+Uning nomi el ichra manguga qolur.''',
+        ),
+        Chapter(
+          id: 'ch-nav-2',
+          workId: 'official-navoiy',
+          title: '2. Ilm va adab hikmatlari',
+          orderIndex: 1,
+          createdAt: DateTime.now().subtract(const Duration(days: 1)),
+          content: '''
+Odami ersang, demagil odami,
+Onikim, yo‘q xalq g‘amidin g‘ami.
+
+Bilmaganni so‘rab o‘rgangan olim,
+Orlanib so‘ramagan o‘ziga zolim.
+
+Yaxshilik qil, elga manfaat yetkur —
+Bu dunyo o‘tkinchi, noming yaxshi tur.
+Har ne qilsang o‘z qalbingga qaytadi,
+Adolat va vafo insonni yoritadi.''',
+        ),
+      ],
+    ),
+    Work(
+      id: 'official-qodiriy',
+      authorId: officialCurator.id,
+      author: officialCurator,
+      authorNameOverride: 'Abdulla Qodiriy',
+      title: 'O‘tkan kunlar (Tanlangan sahifalar)',
+      description:
+          "Birinchi o‘zbek romanidan tarixiy muhitni jonlantiruvchi tanlangan lavhalar — Otabek va Kumushning sadoqatli muhabbat qissasi.",
+      coverUrl: 'gradient:1',
+      category: 'Milliy adabiyot',
+      contentType: 'Asar',
+      tags: ['qodiriy', 'roman', 'milliy', 'tarix'],
+      status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 18,
+      isOfficial: true,
+      likesCount: 1245,
+      viewsCount: 9830,
+      createdAt: DateTime.now().subtract(const Duration(days: 2)),
+      chapters: [
+        Chapter(
+          id: 'ch-qod-1',
+          workId: 'official-qodiriy',
+          title: '1-bob. Marg‘ilon oqshomi va uchrashuv',
+          orderIndex: 0,
+          createdAt: DateTime.now().subtract(const Duration(days: 2)),
+          content: '''
+1264-hijriy, dalv oyining o‘n yettinchi kunlari edi. Qishning sovuq nafasi Marg‘ilon bog‘lari ustidan ohista esib o‘tar, qor qoplagan daraxt shoxlari oy nurida kumushdek yarqirar edi.
+
+Karvonsaroy hujralaridan birida Toshkentdan kelgan yosh savdogar va ma’rifatli yigit Otabek o‘tirar edi. Uning ko‘zlari chuqur o‘ychan, so‘zlari esa vazmin va samimiy edi. O‘sha kunlarda yurtning ahvoli, ilm va odob masalalari uni ko‘p o‘ylantirar, ammo ko‘nglining bir burchagida yangi va beg‘ubor bir tuyg‘u kurtak ota boshlagan edi.
+
+Ariq bo‘yidagi o‘sha qisqa uchrashuvda Kumushning hayoli nigohi va Otabekning odob bilan aytgan bir og‘iz so‘zi ikki qalbni umrbod bog‘lab qo‘ydi.''',
+        ),
+        Chapter(
+          id: 'ch-qod-2',
+          workId: 'official-qodiriy',
+          title: '2-bob. Maktublardagi sadoqat',
+          orderIndex: 1,
+          createdAt: DateTime.now().subtract(const Duration(days: 2)),
+          content: '''
+Vaqt o‘tib, Toshkent bilan Marg‘ilon oralig‘idagi yo‘llardan maktublar qatnay boshladi. Har bir xat qog‘ozga tushirilgan sog‘inch, sabr va muhabbatning eng sof ifodasi edi.
+
+Otabek otasi Yusufbek hoji huzurida odamgarchilik, or-nomus va halollik saboqlarini olgan bo‘lsa, Kumush onasi Oftoboyimdan sadoqat va matonatni o‘rgangan edi.
+
+Bu qissa bugungi kitobxonlarga ham shuni eslatadi: chinakam muhabbat — bu faqat shirin so‘z emas, balki og‘ir kunlarda ham bir-biriga tayanch bo‘la olishdir.''',
+        ),
+      ],
+    ),
+    Work(
+      id: 'official-bobur',
+      authorId: officialCurator.id,
+      author: officialCurator,
+      authorNameOverride: 'Zahiriddin Muhammad Bobur',
+      title: 'Yurakdagi vatan sog‘inchi',
+      description:
+          "Shoir va sarkarda Zahiriddin Muhammad Boburning ona yurt sog‘inchi, sadoqat va hayot hikmatlari bilan yo‘g‘rilgan mashhur ruboiylari.",
+      coverUrl: 'gradient:3',
+      category: 'Milliy adabiyot',
+      contentType: "She'r",
+      tags: ['bobur', 'vatan', 'ruboiy', 'mumtoz'],
+      status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 10,
+      isOfficial: true,
+      likesCount: 731,
+      viewsCount: 5580,
+      createdAt: DateTime.now().subtract(const Duration(days: 3)),
+      chapters: [
+        Chapter(
+          id: 'ch-bob-1',
+          workId: 'official-bobur',
+          title: '1. Mashhur ruboiylar',
+          orderIndex: 0,
+          createdAt: DateTime.now().subtract(const Duration(days: 3)),
+          content: '''
+Tole yo‘qi jonimg‘a balolig‘ bo‘ldi,
+Har ishniki ayladim — xatolig‘ bo‘ldi.
+O‘z yerni qo‘yib Hind sori yuzlandim,
+Yorab, netayin, ne yuz qarolig‘ bo‘ldi.
+
+Har kimki vafo qilsa, vafo topqusidur,
+Har kimki jafo qilsa, jafo topqusidur.
+Yaxshi kishi ko‘rmag‘ay yamonliq hargiz,
+Har kimki yamon bo‘lsa, jazo topqusidur.''',
+        ),
+      ],
+    ),
+    Work(
+      id: 'official-mashrab',
+      authorId: officialCurator.id,
+      author: officialCurator,
+      authorNameOverride: 'Boborahim Mashrab',
+      title: 'Devon: Ko‘ngil uyg‘onishi',
+      description:
+          "O‘zbek mumtoz she’riyatining yorqin vakili Boborahim Mashrabning qalb pokligi, adolat va samimiy tuyg‘ularga boy she’rlari.",
+      coverUrl: 'gradient:4',
+      category: "She'riyat",
+      contentType: "She'r",
+      tags: ['mashrab', 'sheriyat', 'mumtoz', 'hikmat'],
+      status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 9,
+      isOfficial: true,
+      likesCount: 612,
+      viewsCount: 4390,
+      createdAt: DateTime.now().subtract(const Duration(days: 4)),
+      chapters: [
+        Chapter(
+          id: 'ch-msh-1',
+          workId: 'official-mashrab',
+          title: '1. O‘zingni anglagin',
+          orderIndex: 0,
+          createdAt: DateTime.now().subtract(const Duration(days: 4)),
+          content: '''
+Kel, ey ko‘ngil, bu olamda sadoqat birla yurgil,
+Riyo bilan to‘lib toshgan g‘ururdan yiroq turgil.
+Agar qalbingda nur bo‘lsa, jahon ko‘zingga ravshan,
+Yomon so‘zdan uzoqlashib, faqat mehrni qurgil.
+
+Haqiqat izlagan inson sukut ichra so‘z topgay,
+G‘arib ko‘ngilni shod etsa, ikki olamda yo‘l topgay.''',
+        ),
+      ],
+    ),
+    Work(
+      id: 'official-cholpon',
+      authorId: officialCurator.id,
+      author: officialCurator,
+      authorNameOverride: 'Abdulhamid Cho‘lpon',
+      title: 'Tong sirlari',
+      description:
+          "Jadid adabiyotining yirik namoyandasi Cho‘lponning uyg‘onish, ozodlik va go‘zallik ruhidagi lirik she’rlari.",
+      coverUrl: 'gradient:7',
+      category: "She'riyat",
+      contentType: "She'r",
+      tags: ['cholpon', 'jadid', 'sheriyat', 'tong'],
+      status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 8,
+      isOfficial: true,
+      likesCount: 684,
+      viewsCount: 5120,
+      createdAt: DateTime.now().subtract(const Duration(days: 5)),
+      chapters: [
+        Chapter(
+          id: 'ch-chl-1',
+          workId: 'official-cholpon',
+          title: '1. Go‘zal va binafsha',
+          orderIndex: 0,
+          createdAt: DateTime.now().subtract(const Duration(days: 5)),
+          content: '''
+Qorong‘u kechada ko‘kka ko‘z tikib,
+Eng yorug‘ yulduzdan seni so‘rayman.
+U yulduz uyalib, boshini egib,
+Aytadir: «Men uni tushda ko‘raman».
+
+Shabada ohista shivirlab o‘tar,
+Tong otar — ufqda oltin nur yonar.
+Ko‘ngil uyida ham bir bahor kutib,
+Yurakda yangi bir umid uyg‘onar.''',
+        ),
+      ],
+    ),
+    Work(
+      id: 'official-jek-london',
+      authorId: officialCurator.id,
+      author: officialCurator,
+      authorNameOverride: 'Jek London',
+      title: 'Hayotga muhabbat',
+      description:
+          "Shimolning ayovsiz sahrosida yolg‘iz qolgan insonning yashashga bo‘lgan beqiyos irodasi va jasorati haqidagi mashhur hikoya.",
+      coverUrl: 'gradient:2',
+      category: 'Jahon adabiyoti',
+      contentType: 'Asar',
+      tags: ['jahon', 'iroda', 'hikoya', 'klassika'],
+      status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 15,
+      isOfficial: true,
+      likesCount: 964,
+      viewsCount: 7150,
+      createdAt: DateTime.now().subtract(const Duration(days: 6)),
+      chapters: [
+        Chapter(
+          id: 'ch-jl-1',
+          workId: 'official-jek-london',
+          title: '1-qism. Shimol yo‘lida yolg‘izlik',
+          orderIndex: 0,
+          createdAt: DateTime.now().subtract(const Duration(days: 6)),
+          content: '''
+Ular sovuq daryo bo‘ylab og‘ir qadamlar bilan yurib borishardi. Atrofni kulrang tuman qoplagan, ufqda esa na bir daraxt, na bir tirik jon ko‘rinardi.
+
+Hamrohi Bill oldinroq ketib qolganidan keyin, sayyoh yolg‘iz o‘zi keng va sokin tundrada qoldi. Oyoqlari charchoqdan zirqirar, yelkasidagi yuk esa tobora og‘irlashardi. Ammo uning qalbida bitta kuchli tuyg‘u bor edi — qanday bo‘lmasin oldinga yurish va yashash!''',
+        ),
+        Chapter(
+          id: 'ch-jl-2',
+          workId: 'official-jek-london',
+          title: '2-qism. Umidning g‘alabasi',
+          orderIndex: 1,
+          createdAt: DateTime.now().subtract(const Duration(days: 6)),
+          content: '''
+Oradan kunlar o‘tdi. U kuchdan qola boshlagan bo‘lsa ham, daryo tomon intilishdan to‘xtamadi. Olisda ufqqa qarab suzayotgan kemaning oq yelkaniga ko‘zi tushgan lahza, uning barcha azoblari bir zumda unutilgandek bo‘ldi.
+
+Bu hikoya insonga oddiy, ammo buyuk haqiqatni uqtiradi: eng og‘ir paytda ham umidni uzmagan odam, albatta, yorug‘likka yetib boradi.''',
+        ),
+      ],
+    ),
+    Work(
+      id: 'official-tolstoy',
+      authorId: officialCurator.id,
+      author: officialCurator,
+      authorNameOverride: 'Lev Tolstoy',
+      title: 'Insonga qancha yer kerak?',
+      description:
+          "Buyuk adib Lev Tolstoyning qanoat, nafsni tiyish va hayotning asl mazmuni haqidagi mashhur falsafiy hikoyasi.",
+      coverUrl: 'gradient:6',
+      category: 'Jahon adabiyoti',
+      contentType: 'Asar',
+      tags: ['tolstoy', 'falsafa', 'hikoya', 'jahon'],
+      status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 14,
+      isOfficial: true,
+      likesCount: 819,
+      viewsCount: 6030,
+      createdAt: DateTime.now().subtract(const Duration(days: 7)),
+      chapters: [
+        Chapter(
+          id: 'ch-lt-1',
+          workId: 'official-tolstoy',
+          title: '1-qism. Qanoat sinovi',
+          orderIndex: 0,
+          createdAt: DateTime.now().subtract(const Duration(days: 7)),
+          content: '''
+Poxom ismli dehqon uzoq yillar davomida o‘z yeriga ega bo‘lishni orzu qilib yashardi. Nihoyat ozroq yer sotib oldi, lekin oradan hech qancha vaqt o‘tmay, bu yer ham unga torlik qilib qoldi.
+
+«Agar yana ko‘proq yerim bo‘lsa, hech narsadan qo‘rqmay yashardim», — deb o‘ylardi u. Biroq har gal ko‘proq boylikka ega bo‘lgan sari uning istagi ham ortib boraverdi.''',
+        ),
+        Chapter(
+          id: 'ch-lt-2',
+          workId: 'official-tolstoy',
+          title: '2-qism. Quyosh botishi',
+          orderIndex: 1,
+          createdAt: DateTime.now().subtract(const Duration(days: 7)),
+          content: '''
+Tong otishi bilan Poxom yugurishga tushdi. Quyosh botishiga yaqin qolgandagina u boshlang‘ich nuqta juda uzoqdaligini payqadi.
+
+Bu hikoya insonga mangulik sabog‘ini eslatadi: haqiqiy baxt — chegarasiz mol-dunyo yig‘ishda emas, balki qanoat, xotirjamlik va yaqinlar bilan totuv yashashdadir.''',
+        ),
+      ],
+    ),
+    Work(
+      id: 'official-ogenri',
+      authorId: officialCurator.id,
+      author: officialCurator,
+      authorNameOverride: 'O. Genri',
+      title: 'Oxirgi yaproq',
+      description:
+          "Do‘stlik, fidoyilik va inson umidining qudratini tarannum etuvchi jahon adabiyotidagi eng mashhur hikoyalardan biri.",
+      coverUrl: 'gradient:5',
+      category: 'Jahon adabiyoti',
+      contentType: 'Asar',
+      tags: ['jahon', 'dostlik', 'umid', 'hikoya'],
+      status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 12,
+      isOfficial: true,
+      likesCount: 1088,
+      viewsCount: 8410,
+      createdAt: DateTime.now().subtract(const Duration(days: 8)),
+      chapters: [
+        Chapter(
+          id: 'ch-og-1',
+          workId: 'official-ogenri',
+          title: '1. Deraza ortidagi yaproq',
+          orderIndex: 0,
+          createdAt: DateTime.now().subtract(const Duration(days: 8)),
+          content: '''
+Kuzgi sovuq shahar ko‘chalarini qoplagan pallada yosh rassom Jonsi og‘ir kasal bo‘lib yotardi. U derazadan ko‘rinib turgan g‘isht devordagi pechak yaproqlarini sanab, «Oxirgi yaproq tushganda mening ham umidim tugaydi», deb o‘ylardi.
+
+Ertalab bo‘ron tinib, qor aralash yomg‘ir to‘xtaganda Jonsi yana derazani ochishni so‘radi. Hayratlanarlisi shundaki, o‘sha kuchli shamolda ham devordagi oxirgi yashil yaproq shoxida mahkam turardi!
+
+Bu yaproq qizning qalbida yashashga bo‘lgan ishonchni qayta uyg‘otdi. Keyinroq ma’lum bo‘lishicha, bu — qari rassom Berman tomonidan sovuq tunda devorga chizilgan, uning hayotidagi eng buyuk san’at asari edi.''',
+        ),
+      ],
+    ),
+
+    // ================= IJODKORLARDAN (HAMJAMIYAT) =================
     Work(
       id: 'work-samarqand-chiroqlari',
       authorId: 'author-aziza',
@@ -66,74 +420,36 @@ class MockData {
       contentType: 'Asar',
       tags: ['samarqand', 'xotira', 'hikoya', 'oila'],
       status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 14,
+      isOfficial: false,
       likesCount: 342,
       viewsCount: 2840,
-      createdAt: DateTime.now().subtract(const Duration(days: 2)),
+      createdAt: DateTime.now().subtract(const Duration(hours: 20)),
       chapters: [
         Chapter(
           id: 'ch-sc-1',
           workId: 'work-samarqand-chiroqlari',
           title: "1-bob. Eski daftar va rayhon hidi",
           orderIndex: 0,
-          createdAt: DateTime.now().subtract(const Duration(days: 2)),
+          createdAt: DateTime.now().subtract(const Duration(hours: 20)),
           content: '''
 Kuz havosi Samarqandga negadir boshqacha kirib keladi. Kunduzlari quyosh hali ham devorlarni ilitib tursa-da, shom tushishi bilan eski chinorlar tagidan salqin shabada esadi va ko'chalar rayhon bilan yangi yopilgan non hidiga to'ladi.
 
 O'sha oqshom Madina bobosining uyidagi kichkina boloxonani tartibga solayotgan edi. Tokchaning eng chekkasida, chang bosgan ikki jildli lug'at ortida charmdan muqovalangan kichkina daftar ko'rindi. Muqovasining burchagi sal yirtilgan, ichidagi sahifalar esa sarg'ayib ketgan bo'lsa ham, husnixat bilan bitilgan qatorlar hali ham tiniq edi.
 
-U birinchi sahifani ochdi va pichirlab o'qidi: "Chiroq yoqilgan uyda umid so'nmaydi. Har kimning qalbida o'ziga yo'l ko'rsatuvchi bitta sham bo'lishi kerak."
-
-Shu lahza hovlidan choynakning jiringlashi eshitildi. Buvisi doimgidek hovli o'rtasidagi so'riga dasturxon yozayotgan edi. Madina daftarni bag'riga bosib, zinadan pastga tushdi.
-
-— Buvi, bu kimning daftari? — so'radi u hayajonini yashira olmay.
-
-Buvisi bir zum qo'lidagi piyolani qo'yib, daftarning muqovasiga uzoq tikildi. Ko'zlarida iliq tabassum va allaqanday sokin sog'inch paydo bo'ldi.
-
-— O'tir, qizim, — dedi u. — Bu bobong yoshligida yozgan xatlar va kundaliklar. Choy ichamiz, men senga o'sha yillarning hikoyasini aytib beraman.
-
-Hovlining burchagidagi eski chiroq ohista yonib turardi. Osmonda esa birin-ketin yulduzlar ko'rina boshladi. Madina hali bilmas ediki, bu kichkina daftar uning hayotga bo'lgan qarashini butunlay o'zgartirib yuboradi.''',
+U birinchi sahifani ochdi va pichirlab o'qidi: "Chiroq yoqilgan uyda umid so'nmaydi. Har kimning qalbida o'ziga yo'l ko'rsatuvchi bitta sham bo'lishi kerak."''',
         ),
         Chapter(
           id: 'ch-sc-2',
           workId: 'work-samarqand-chiroqlari',
-          title: "2-bob. Choyxona yonidagi uchrashuv",
+          title: "2-bob. Oxirgi maktub",
           orderIndex: 1,
-          createdAt: DateTime.now().subtract(const Duration(days: 1)),
+          createdAt: DateTime.now().subtract(const Duration(hours: 14)),
           content: '''
-Daftarning o'rtasiga kelganda yozuvlar yanada shoshilinch, ammo samimiy tus olgan edi. 1978-yilning oktabr oyi. Bobosi o'shanda yigirma ikki yoshli talaba, kutubxonada ko'p vaqt o'tkazadigan, ammo do'stlarining gapiga qaraganda, bir oz uyatchan yigit ekan.
+Daftarning eng oxirgi sahifalari oralig'idan ikki buklangan konvert chiqdi. Ustiga oddiy qalam bilan: "Qachondir buni o'qiydigan farzandimga" deb yozilgan edi.
 
-"Bugun yana yomg'ir yog'di, — deb yozilgan edi sahifada. — Shahri Sabz ko'chasidagi kichik kitob do'konining peshtaxtasida eski devonni ko'rib qoldim. Narxi cho'ntagimdagi puldan ancha ko'p edi. Do'kon egasi esa ko'zimdagi havasni payqab, 'Olib o'qib tur, uka, kitob javonda chang bosib yotganidan ko'ra qo'lda yurgani ma'qul', dedi."
-
-Madina sahifani varaqlarkan, o'sha kitob do'koni hali ham bormi-yo'qligini o'ylab qoldi. Ertasi kuni ertalab u daftarni sumkasiga solib, eski shahar tomon yo'l oldi.
-
-Tor ko'chadan burilishi bilan naqshinkor yog'och eshik ko'ziga tashlandi. Eshik tepasida eski mis lavha osilgan: "Kitoblar maskani". Madina yuragi gursillab urgancha ichkariga qadam qo'ydi.
-
-Ichkarida qog'oz va yog'och hidi anqib turardi. Uzun tokchalar shipgacha ko'tarilgan, derazadan tushayotgan quyosh nurida mayda chang zarralari raqs tushardi. Peshtaxta ortida oqsoch bir ustoz ko'zoynagini to'g'rilab, kitob muqovasini tikib o'tirardi.
-
-— Assalomu alaykum, — dedi Madina. — Bu yerda eski kitoblar hali ham saqlanadimi?
-
-Ustoz boshini ko'tarib jilmaydi.
-
-— Va alaykum assalom, qizim. Kitoblar ketmaydi, ular faqat o'z o'quvchisini kutib turadi.''',
-        ),
-        Chapter(
-          id: 'ch-sc-3',
-          workId: 'work-samarqand-chiroqlari',
-          title: "3-bob. Oxirgi maktub",
-          orderIndex: 2,
-          createdAt: DateTime.now().subtract(const Duration(hours: 18)),
-          content: '''
-Daftarning eng oxirgi sahifalari oralig'idan ikki buklangan, chetlari sarg'ish konvert chiqdi. Ustiga oddiy qalam bilan: "Qachondir buni o'qiydigan farzandimga" deb yozilgan edi.
-
-Madina nafasini rostlab, konvertni ochdi.
-
-"Azizim, sen bu satrlarni o'qiyotganingda, ehtimol, ko'chalar o'zgargan, uylar balandroq bo'lgan, odamlar shoshilinchroq yashayotgan bo'lar. Lekin bitta narsa hech qachon o'zgarmaydi: insonning chiroyli so'zga, mehrga va tushunishga bo'lgan ehtiyoji.
-
-Qancha uzoqqa ketmasang ham, qalbingdagi chiroqni o'chirib qo'yma. O'zing o'qigan yaxshi kitobni do'stingga ulash, bir og'iz iliq so'zni ertaga qoldirma. Shunda dunyo ham, sening yo'ling ham yorug' bo'ladi."
-
-Madina ko'zidagi yoshni artib, derazadan tashqariga qaradi. Quyosh botayotgan, Samarqand gumbazlari oltinrang tusga kirgan edi. U stol ustiga yangi daftar qo'ydi va birinchi satrni yozdi:
-
-"Bu hikoyani endi men davom ettiraman..."''',
+"Azizim, sen bu satrlarni o'qiyotganingda, ko'chalar o'zgargan bo'lar. Lekin bitta narsa o'zgarmaydi: insonning chiroyli so'zga, mehrga va tushunishga bo'lgan ehtiyoji. Qalbingdagi chiroqni o'chirib qo'yma."''',
         ),
       ],
     ),
@@ -143,22 +459,25 @@ Madina ko'zidagi yoshni artib, derazadan tashqariga qaradi. Quyosh botayotgan, S
       author: _authorById('author-jasur'),
       title: 'Tonggi satrlar',
       description:
-          "Vatan, tong nafasi, sadoqat va qalb sokinligi haqidagi saralangan zamonaviy she'rlar to'plami. Har bir misra iliq tuyg'ular bilan sug'orilgan.",
+          "Vatan, tong nafasi, sadoqat va qalb sokinligi haqidagi saralangan zamonaviy she'rlar to'plami.",
       coverUrl: 'gradient:1',
-      category: "She'rlar",
+      category: "She'riyat",
       contentType: "She'r",
       tags: ['sheriyat', 'tong', 'vatan', 'ilhom'],
       status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 6,
+      isOfficial: false,
       likesCount: 489,
       viewsCount: 3910,
-      createdAt: DateTime.now().subtract(const Duration(days: 5)),
+      createdAt: DateTime.now().subtract(const Duration(hours: 16)),
       chapters: [
         Chapter(
           id: 'ch-ts-1',
           workId: 'work-tonggi-satrlar',
           title: 'Tongga maktub',
           orderIndex: 0,
-          createdAt: DateTime.now().subtract(const Duration(days: 5)),
+          createdAt: DateTime.now().subtract(const Duration(hours: 16)),
           content: '''
 Yana derazamdan mo'ralaydi tong,
 Tashqarida qushlar boshlaydi qo'shiq.
@@ -168,46 +487,7 @@ Yurakda uyg'onar orzular jo'shiq.
 Bir piyola choyda ona mehri bor,
 Ostonada kutsa duogo'y ovoz.
 Hayotning eng go'zal fasli — e'tibor,
-Eng toza qog'oz bu — yangi boshlanish, yoz.
-
-Shoshilma, ey do'stim, nafas ol chuqur,
-Har bir lahzaning ham o'z hikmati bor.
-Qalbingda saqlasang ezgulik va nur,
-Senga ham kuladi bu keng, yorug' diyor.''',
-        ),
-        Chapter(
-          id: 'ch-ts-2',
-          workId: 'work-tonggi-satrlar',
-          title: "Yo'l va manzil",
-          orderIndex: 1,
-          createdAt: DateTime.now().subtract(const Duration(days: 4)),
-          content: '''
-Yo'l uzoq bo'lsa ham qo'rqmagin aslo,
-Har qadam insonni ulg'aytiradi.
-Yiqilsang, sabrning qo'lidan tutib,
-Yana turishing ham kuch beradi.
-
-Manzilni ko'zlasang, shoshmasdan yurgin,
-Atrofdagi gulni payqab o't yo'lda.
-Chunki baxt — faqatgina yetgan kun emas,
-Baxt — yurak toza bo'lsa har bir qo'lda.''',
-        ),
-        Chapter(
-          id: 'ch-ts-3',
-          workId: 'work-tonggi-satrlar',
-          title: 'Kuzgi bog‘da',
-          orderIndex: 2,
-          createdAt: DateTime.now().subtract(const Duration(days: 3)),
-          content: '''
-Barglar oltin bo'lib to'kilar yerga,
-Shamolda pichirlar qadimiy chinor.
-Kuz ham bir hikmatdir o'ylagan elga,
-Har bir sukutida chuqur ma'no bor.
-
-Hech narsa abadiy qolmaydi, biroq
-Yaxshi so'z qalblarda yashaydi uzoq.
-She'r ham bir chiroqdir qorong'u tunda,
-O'chmaydi, mehr bilan yoqilgan kunda.''',
+Eng toza qog'oz bu — yangi boshlanish, yoz.''',
         ),
       ],
     ),
@@ -217,94 +497,29 @@ O'chmaydi, mehr bilan yoqilgan kunda.''',
       author: _authorById('author-dilnoza'),
       title: 'Diqqat va xotirjamlik san’ati',
       description:
-          "Raqamli shovqin asrida chuqur mutolaaga qaytish, diqqatni jamlash va har kuni o'ttiz daqiqa kitob o'qish odatini shakllantirish bo'yicha amaliy kitob.",
+          "Raqamli shovqin asrida chuqur mutolaaga qaytish va har kuni o'ttiz daqiqa kitob o'qish odatini shakllantirish bo'yicha amaliy kitob.",
       coverUrl: 'gradient:2',
       category: 'Ilmiy-ommabop',
       contentType: 'Kitob',
       tags: ['psixologiya', 'odat', 'mutolaa', 'rivojlanish'],
       status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 10,
+      isOfficial: false,
       likesCount: 518,
       viewsCount: 4230,
-      createdAt: DateTime.now().subtract(const Duration(days: 7)),
+      createdAt: DateTime.now().subtract(const Duration(days: 2)),
       chapters: [
         Chapter(
           id: 'ch-tq-1',
           workId: 'work-tafakkur-qoidalari',
           title: "1-bob. Nega diqqatimiz bo'linib ketmoqda?",
           orderIndex: 0,
-          createdAt: DateTime.now().subtract(const Duration(days: 7)),
+          createdAt: DateTime.now().subtract(const Duration(days: 2)),
           content: '''
-Bugungi kunda inson kuniga yuzlab qisqa xabar, bildirishnoma va tasvirlarni ko'radi. Miyamiz evolyutsiya davomida chuqur va uzluksiz fikrlashga moslashgan bo'lsa-da, zamonaviy ilovalar e'tiborimizni soniyalar ichida bir mavzudan ikkinchisiga tortadi.
+Bugungi kunda inson kuniga yuzlab qisqa xabar, bildirishnoma va tasvirlarni ko'radi. Agar siz har kuni atigi 15 daqiqa davomida telefonsiz, bitta matnni ohista o'qishni boshlasangiz, ikki hafta ichida fikrlash tiniqligingiz sezilarli darajada oshadi.
 
-Natijada biz hatto sevimli kitobimizning ikki sahifasini o'qib bo'lgach ham beixtiyor telefonimizni qidirib qolamiz. Bu irodasizlik emas, balki miyaning tezkor dopaminga o'rganib qolganidir.
-
-Yaxshi xabar shundaki, diqqat — xuddi mushak kabi mashq qilinadigan ko'nikma. Agar siz har kuni atigi 15 daqiqa davomida telefonsiz, bitta matnni ohista o'qishni boshlasangiz, ikki hafta ichida fikrlash tiniqligingiz sezilarli darajada oshadi.''',
-        ),
-        Chapter(
-          id: 'ch-tq-2',
-          workId: 'work-tafakkur-qoidalari',
-          title: "2-bob. O'ttiz daqiqa qoidasi",
-          orderIndex: 1,
-          createdAt: DateTime.now().subtract(const Duration(days: 6)),
-          content: '''
-Katta maqsadlar ko'pincha kichik, ammo muntazam qadamlardan tug'iladi. "Bu oy beshta kitob o'qiyman" degan va'da birinchi band kuniyoq sinishi mumkin. Lekin "har kuni uxlashdan oldin 15–20 daqiqa mutolaa qilaman" degan odat yillar davomida ishlaydi.
-
-Amaliy tavsiyalar:
-1. Kitobni har doim ko'rinadigan joyga qo'ying.
-2. Mutolaa paytida telefonni boshqa xonaga oling yoki ovozsiz rejimga o'tkazing.
-3. O'qiganlaringizdan bitta fikrni kichkina daftarga yozib boring — shunda bilim xotirada mustahkam o'rnashadi.
-
-Yodda tuting: bir kunda 20 sahifa o'qigan odam bir yilda 7300 sahifa, ya'ni o'rtacha 25–30 ta kitobni tugatadi.''',
-        ),
-      ],
-    ),
-    Work(
-      id: 'work-karvon-yoli',
-      authorId: 'author-malika',
-      author: _authorById('author-malika'),
-      title: 'Karvon yo‘lidagi sir',
-      description:
-          "XVI asr Buxoro va Xorazm oralig'idagi Buyuk Ipak yo'lida kechadigan sarguzashtli tarixiy roman. Yosh xattot va karvonboshining qiziqarli sayohati.",
-      coverUrl: 'gradient:3',
-      category: 'Romanlar',
-      contentType: 'Asar',
-      tags: ['tarix', 'roman', 'buxoro', 'sarguzasht'],
-      status: 'published',
-      likesCount: 624,
-      viewsCount: 5120,
-      createdAt: DateTime.now().subtract(const Duration(days: 10)),
-      chapters: [
-        Chapter(
-          id: 'ch-ky-1',
-          workId: 'work-karvon-yoli',
-          title: "1-bob. Sahro bo'sag'asida",
-          orderIndex: 0,
-          createdAt: DateTime.now().subtract(const Duration(days: 10)),
-          content: '''
-Tong otmasdan Buxoroning g'arbiy darvozasi oldida tuyalar ovozi eshitildi. Yigirma olti tuyadan iborat katta karvon Xorazm tomon yo'lga tayyorlanayotgan edi. Har bir sandiqda shoyi, qog'oz, ziravorlar va noyob qo'lyozmalar joylashgan.
-
-Karvon tarkibidagi eng yosh yo'lovchi — o'n to'qqiz yoshli xattot Temur edi. Uning qo'lida ustozi bergan kichkina mis quticha bor edi. Ustoz xayrlashayotib shunday degandi:
-
-"Bu qutichani faqat Xivadagi kutubxona boshlig'iga topshir. Yo'lda uni hech kimga ko'rsatma."
-
-Cho'l shamoli esa olisdan qizil qum hidini olib kelardi. Karvonboshi qo'lini ko'tarishi bilan qo'ng'iroqlar bir maromda jaranglab, karvon yo'lga tushdi.''',
-        ),
-        Chapter(
-          id: 'ch-ky-2',
-          workId: 'work-karvon-yoli',
-          title: "2-bob. Rabotdagi tun",
-          orderIndex: 1,
-          createdAt: DateTime.now().subtract(const Duration(days: 9)),
-          content: '''
-Quyosh botishi bilan cho'l ustiga salqinlik tushdi. Karvon qadimgi karvonsaroy — rabot devorlari ichiga joylashdi. Gulxan atrofida savdogarlar choy ichib, uzoq yurtlardan eshitgan hikoyalarini aytib o'tirishardi.
-
-Temur devor chetida o'tirib, yulduzlarga qaradi. Birdan yonidagi soyadan past ovoz eshitildi:
-
-— Siz Buxorodan kelayotgan xattotmisiz?
-
-Temur cho'chib o'girildi. Uning qarshisida chopon kiygan, ko'zlari o'tkir bir sayyoh turardi. Sayyoh qo'lini ko'ksiga qo'yib, muloyimlik bilan salom berdi:
-
-— Xavotir olmang. Men ham o'sha kutubxona tomon boryapman. Faqat yo'limizda kutilmagan sinov borligini aytmoqchi edim...''',
+Bir kunda 20 sahifa o'qigan odam bir yilda 7300 sahifa, ya'ni o'rtacha 25–30 ta kitobni tugatadi.''',
         ),
       ],
     ),
@@ -314,79 +529,29 @@ Temur cho'chib o'girildi. Uning qarshisida chopon kiygan, ko'zlari o'tkir bir sa
       author: _authorById('author-bekzod'),
       title: 'Jajji yulduzchaning sayohati',
       description:
-          "Kichkintoylar uchun mehr, do'stlik va jasorat haqidagi ertaklar to'plami. Uxlashdan oldin o'qish uchun juda mos.",
+          "Kichkintoylar uchun mehr, do'stlik va jasorat haqidagi ertaklar to'plami.",
       coverUrl: 'gradient:4',
       category: 'Bolalar uchun',
       contentType: 'Kitob',
       tags: ['ertak', 'bolalar', 'dostlik', 'mehr'],
       status: 'published',
+      language: 'uz',
+      readingTimeMinutes: 5,
+      isOfficial: false,
       likesCount: 276,
       viewsCount: 1980,
-      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      createdAt: DateTime.now().subtract(const Duration(hours: 8)),
       chapters: [
         Chapter(
           id: 'ch-jy-1',
           workId: 'work-jajji-yulduzcha',
           title: "1-ertak. Osmondan tushgan uchqun",
           orderIndex: 0,
-          createdAt: DateTime.now().subtract(const Duration(days: 1)),
-          content: '''
-Bir zamonlar osmonning eng baland qavatida mitti bir yulduzcha yashagan ekan. U hamma yulduzlardan kichkina bo'lsa ham, dunyodagi eng qiziquvchan yulduzcha ekan.
-
-Bir kuni u yerga — yashil bog'lar, jildirab oqadigan anhorlar va kulib turadigan bolajonlar oldiga tushib ko'rmoqchi bo'libdi. Ohista sirpanib, bir chiroyli shaftoli daraxtining shoxiga qo'nibdi.
-
-— Voy, sen kimsan? — deb so'rabdi daraxt tagida turgan mitti tipratikan.
-
-— Men Yulduzchaman! — deb jilmayibdi u. — Sizlar bilan do'stlashish uchun keldim.
-
-Shundan beri bog'dagi hamma jonivorlar kechqurun birga yig'ilib, Yulduzchaning nurida ertaklar eshitishar ekan.''',
-        ),
-        Chapter(
-          id: 'ch-jy-2',
-          workId: 'work-jajji-yulduzcha',
-          title: "2-ertak. Qushchaga yordam",
-          orderIndex: 1,
-          createdAt: DateTime.now().subtract(const Duration(hours: 12)),
-          content: '''
-Ertasi kuni kuchli shamol esib, qaldirg'ochning uyasi daraxt shoxida chayqala boshlabdi. Tipratikan bilan Yulduzcha darrov yordamga shoshilibdi.
-
-Tipratikan yumshoq barglar yig'ib kelibdi, Yulduzcha esa qorong'ida yo'lni yoritib turibdi. Birgalikda ishlashgani uchun qaldirg'ochning uyasi yana mustahkam va issiq bo'lib qolibdi.
-
-— Rahmat, do'stlarim! — deb sayrabdi qaldirg'och. — Haqiqiy do'stlik eng katta boylik ekan!''',
-        ),
-      ],
-    ),
-    Work(
-      id: 'work-yangi-avlod-kutubxonasi',
-      authorId: 'author-dilnoza',
-      author: _authorById('author-dilnoza'),
-      title: 'Kitobxon kundaligi',
-      description:
-          "Jahon va o'zbek adabiyotidan ilhomlantiruvchi qaydlar, mutolaa madaniyati va o'z fikrlarini yozib borish usullari jamlangan ixcham kitob.",
-      coverUrl: 'gradient:5',
-      category: 'Kitoblar',
-      contentType: 'Kitob',
-      tags: ['kitob', 'kutubxona', 'ijod', 'tavsiya'],
-      status: 'published',
-      likesCount: 215,
-      viewsCount: 1640,
-      createdAt: DateTime.now().subtract(const Duration(hours: 8)),
-      chapters: [
-        Chapter(
-          id: 'ch-yk-1',
-          workId: 'work-yangi-avlod-kutubxonasi',
-          title: 'Kirish. Nima uchun o‘qiganimizni yozishimiz kerak?',
-          orderIndex: 0,
           createdAt: DateTime.now().subtract(const Duration(hours: 8)),
           content: '''
-Yaxshi kitob inson bilan suhbatlashadi. Agar siz mutolaa paytida sizga yoqqan jumlalar, savollar va o'z xulosalaringizni qayd etib borsangiz, bu suhbat bir umrlik do'stlikka aylanadi.
+Bir zamonlar osmonning eng baland qavatida mitti bir yulduzcha yashagan ekan. U yerga — yashil bog'lar va kulib turadigan bolajonlar oldiga tushib ko'rmoqchi bo'libdi.
 
-Har bir kitobni tugatgandan so'ng o'zingizga uchta savol bering:
-1. Bu asar menga qaysi yangi tuyg'uni yoki fikrni berdi?
-2. Qaysi qahramonning qarori meni o'ylantirib qo'ydi?
-3. Men bu kitobni kimga tavsiya qilgan bo'lardim va nima uchun?
-
-Mana shu uchta javobning o'zi ham sizni oddiy o'quvchidan chinakam tafakkurli kitobxonga aylantiradi.''',
+Shundan beri bog'dagi hamma jonivorlar kechqurun birga yig'ilib, Yulduzchaning nurida ertaklar eshitishar ekan.''',
         ),
       ],
     ),
@@ -395,36 +560,29 @@ Mana shu uchta javobning o'zi ham sizni oddiy o'quvchidan chinakam tafakkurli ki
   static final List<WorkComment> initialComments = [
     WorkComment(
       id: 'cmt-1',
+      workId: 'official-qodiriy',
+      userId: 'author-aziza',
+      author: _authorById('author-aziza'),
+      body:
+          "Har safar qayta o'qiganimda yuragimni to'lqinlantiradigan bebaho asar!",
+      createdAt: DateTime.now().subtract(const Duration(hours: 6)),
+    ),
+    WorkComment(
+      id: 'cmt-2',
+      workId: 'official-navoiy',
+      userId: 'author-jasur',
+      author: _authorById('author-jasur'),
+      body: "Buyuk bobomizning har bir misrasi butun umrlik hikmat.",
+      createdAt: DateTime.now().subtract(const Duration(hours: 12)),
+    ),
+    WorkComment(
+      id: 'cmt-3',
       workId: 'work-samarqand-chiroqlari',
       userId: 'author-jasur',
       author: _authorById('author-jasur'),
       body:
-          "Juda iliq va samimiy hikoya! Samarqand ko'chalari ko'z oldimda gavdalandi. Davomini intiqlik bilan kutaman.",
+          "Juda iliq va samimiy hikoya! Samarqand ko'chalari ko'z oldimda gavdalandi.",
       createdAt: DateTime.now().subtract(const Duration(hours: 10)),
-    ),
-    WorkComment(
-      id: 'cmt-2',
-      workId: 'work-samarqand-chiroqlari',
-      userId: 'author-malika',
-      author: _authorById('author-malika'),
-      body: "3-bobdagi maktub ko'ngilga juda yaqin ekan. Rahmat, muallif!",
-      createdAt: DateTime.now().subtract(const Duration(hours: 4)),
-    ),
-    WorkComment(
-      id: 'cmt-3',
-      workId: 'work-tonggi-satrlar',
-      userId: 'author-aziza',
-      author: _authorById('author-aziza'),
-      body: "Ertalabki kayfiyatni ko'taradigan go'zal misralar. Ijodingizga baraka!",
-      createdAt: DateTime.now().subtract(const Duration(days: 1)),
-    ),
-    WorkComment(
-      id: 'cmt-4',
-      workId: 'work-karvon-yoli',
-      userId: 'author-bekzod',
-      author: _authorById('author-bekzod'),
-      body: "Sarguzasht qismi juda qiziq boshlandi. Xivaga yetib borishini sabrsizlik bilan kutamiz!",
-      createdAt: DateTime.now().subtract(const Duration(days: 2)),
     ),
   ];
 }

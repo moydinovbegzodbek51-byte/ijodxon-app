@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/constants.dart';
 import '../providers/app_providers.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/shimmer_loading.dart';
 import '../widgets/work_card.dart';
 import 'work_detail_screen.dart';
 
-/// Qidiruv ekrani: sarlavha, muallif yoki teg bo'yicha qidirish va kategoriyalar filtri.
+/// Qidiruv ekrani: Barchasi / Rasmiy kutubxona / Ijodkorlar tablari va jonli filtrlar.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
@@ -27,6 +28,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final filter = ref.watch(searchFilterProvider);
+    final worksState = ref.watch(worksProvider);
     final results = ref.watch(filteredWorksProvider);
     final colors = Theme.of(context).colorScheme;
 
@@ -38,6 +40,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     final categories = [AppConstants.allCategory, ...AppConstants.categories];
+    const sourceOptions = [
+      AppConstants.filterAllSources,
+      AppConstants.filterOfficial,
+      AppConstants.filterCommunity,
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -45,7 +52,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         actions: [
           if (filter.query.isNotEmpty ||
               filter.category != AppConstants.allCategory ||
-              filter.contentType != 'Barchasi')
+              filter.contentType != 'Barchasi' ||
+              filter.sourceFilter != AppConstants.filterAllSources)
             TextButton(
               onPressed: () {
                 _queryController.clear();
@@ -57,8 +65,57 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       body: Column(
         children: [
+          // Manba tablari: Barchasi / Rasmiy kutubxona / Ijodkorlar
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: sourceOptions.map((option) {
+                  final selected = filter.sourceFilter == option;
+                  final label = option == AppConstants.filterOfficial
+                      ? 'Rasmiy'
+                      : option;
+                  return Expanded(
+                    child: Material(
+                      color: selected ? colors.surface : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => ref
+                            .read(searchFilterProvider.notifier)
+                            .setSourceFilter(option),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight:
+                                  selected ? FontWeight.w700 : FontWeight.w500,
+                              color: selected
+                                  ? colors.primary
+                                  : colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: TextField(
               controller: _queryController,
               onChanged: (value) =>
@@ -152,34 +209,54 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
           // Ro'yxat
           Expanded(
-            child: results.isEmpty
-                ? EmptyStateView(
-                    icon: Icons.search_off_rounded,
-                    title: 'Hech narsa topilmadi',
-                    subtitle:
-                        "Boshqa kalit so'z yoki kategoriya tanlab qayta qidirib ko'ring.",
-                    actionLabel: "Filtrlarni tozalash",
-                    onAction: () {
-                      _queryController.clear();
-                      ref.read(searchFilterProvider.notifier).clearFilters();
-                    },
-                  )
-                : ListView.separated(
+            child: worksState.isLoading && worksState.items.isEmpty
+                ? ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-                    itemCount: results.length,
+                    itemCount: 4,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final work = results[index];
-                      return WorkListTileCard(
-                        work: work,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => WorkDetailScreen(workId: work.id),
+                    itemBuilder: (_, _) => const ShimmerBox(height: 126, borderRadius: 18),
+                  )
+                : worksState.error != null && worksState.items.isEmpty
+                    ? EmptyStateView(
+                        icon: Icons.wifi_off_rounded,
+                        title: "Qidiruv natijalarini yuklab bo'lmadi",
+                        subtitle:
+                            "Internet aloqasini tekshirib, qayta urinib ko'ring.",
+                        actionLabel: 'Qayta urinish',
+                        onAction: () => ref.read(worksProvider.notifier).refresh(),
+                      )
+                    : results.isEmpty
+                        ? EmptyStateView(
+                            icon: Icons.search_off_rounded,
+                            title: 'Hech narsa topilmadi',
+                            subtitle:
+                                "Boshqa kalit so'z yoki kategoriya tanlab qayta qidirib ko'ring.",
+                            actionLabel: 'Filtrlarni tozalash',
+                            onAction: () {
+                              _queryController.clear();
+                              ref
+                                  .read(searchFilterProvider.notifier)
+                                  .clearFilters();
+                            },
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                            itemCount: results.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final work = results[index];
+                              return WorkListTileCard(
+                                work: work,
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        WorkDetailScreen(workId: work.id),
+                                  ),
+                                ),
+                              );
+                            },
                           ),
-                        ),
-                      );
-                    },
-                  ),
           ),
         ],
       ),

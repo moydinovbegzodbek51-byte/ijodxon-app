@@ -1,8 +1,9 @@
 -- =============================================================================
--- Ijodxon — Supabase (PostgreSQL) Ma'lumotlar Bazasi Sxemasi
+-- Ijodxon — Supabase (PostgreSQL) Ma'lumotlar Bazasi Sxemasi (v1.1)
 -- =============================================================================
 -- Bu faylni Supabase Dashboard -> SQL Editor bo'limiga to'liq nusxalab
--- "Run" tugmasini bosish kifoya.
+-- "Run" tugmasini bosish kifoya. (Yangi o'rnatish uchun.)
+-- Mavjud baza uchun: supabase_migration_v1_1.sql faylidan foydalaning.
 -- =============================================================================
 
 create extension if not exists "pgcrypto";
@@ -16,8 +17,25 @@ create table if not exists public.profiles (
   full_name text not null default '',
   bio text not null default '',
   avatar_url text,
+  is_admin boolean not null default false,
+  is_premium boolean not null default false,
+  premium_until timestamptz,
   created_at timestamptz not null default now()
 );
+
+-- Admin tekshirish yordamchi funksiyasi (RLS rekursiyasini oldini oladi)
+create or replace function public.is_current_user_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(
+    (select p.is_admin from public.profiles p where p.id = auth.uid()),
+    false
+  );
+$$;
 
 -- Yangi foydalanuvchi ro'yxatdan o'tganda avtomatik profil yaratish
 create or replace function public.handle_new_user()
@@ -57,12 +75,35 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Oddiy foydalanuvchilar o'ziga admin yoki premium bera olmasligi uchun trigger
+create or replace function public.guard_profile_privileged_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_current_user_admin() then
+    new.is_admin := old.is_admin;
+    new.is_premium := old.is_premium;
+    new.premium_until := old.premium_until;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_profile_privileged on public.profiles;
+create trigger trg_guard_profile_privileged
+  before update on public.profiles
+  for each row execute function public.guard_profile_privileged_fields();
+
 -- -----------------------------------------------------------------------------
 -- 2. WORKS (Asarlar, Kitoblar, She'rlar to'plamlari)
 -- -----------------------------------------------------------------------------
 create table if not exists public.works (
   id uuid primary key default gen_random_uuid(),
   author_id uuid not null references public.profiles(id) on delete cascade,
+  author_name text, -- Rasmiy mumtoz/klassik asarlar uchun haqiqiy muallif ismi (masalan: Alisher Navoiy)
   title text not null,
   description text not null default '',
   cover_url text,
@@ -70,6 +111,10 @@ create table if not exists public.works (
   content_type text not null default 'Asar' check (content_type in ('Kitob', 'She''r', 'Asar')),
   tags text[] not null default '{}',
   status text not null default 'draft' check (status in ('draft', 'published')),
+  language text not null default 'uz',
+  reading_time_minutes integer not null default 5,
+  is_official boolean not null default false,
+  is_premium boolean not null default false,
   audio_url text, -- Kelajakda audio versiya qo'shish uchun maydon
   likes_count integer not null default 0,
   views_count integer not null default 0,
@@ -80,7 +125,34 @@ create table if not exists public.works (
 create index if not exists idx_works_author on public.works(author_id);
 create index if not exists idx_works_status_created on public.works(status, created_at desc);
 create index if not exists idx_works_category on public.works(category);
+create index if not exists idx_works_official on public.works(is_official, status);
 create index if not exists idx_works_tags on public.works using gin(tags);
+
+-- Faqat admin is_official / is_premium belgisini o'zgartira olishi uchun trigger
+create or replace function public.guard_work_privileged_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_current_user_admin() then
+    if tg_op = 'INSERT' then
+      new.is_official := false;
+      new.is_premium := false;
+    elsif tg_op = 'UPDATE' then
+      new.is_official := old.is_official;
+      new.is_premium := old.is_premium;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_work_privileged on public.works;
+create trigger trg_guard_work_privileged
+  before insert or update on public.works
+  for each row execute function public.guard_work_privileged_fields();
 
 -- -----------------------------------------------------------------------------
 -- 3. CHAPTERS (Boblar / She'rlar)
@@ -210,33 +282,39 @@ create policy "Profillarni hamma ko'ra oladi"
 
 drop policy if exists "Foydalanuvchi o'z profilini yaratadi" on public.profiles;
 create policy "Foydalanuvchi o'z profilini yaratadi"
-  on public.profiles for insert with check (auth.uid() = id);
+  on public.profiles for insert
+  with check (auth.uid() = id and is_admin = false and is_premium = false and premium_until is null);
 
 drop policy if exists "Foydalanuvchi o'z profilini tahrirlaydi" on public.profiles;
 create policy "Foydalanuvchi o'z profilini tahrirlaydi"
-  on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
+  on public.profiles for update
+  using (auth.uid() = id or public.is_current_user_admin())
+  with check (auth.uid() = id or public.is_current_user_admin());
 
 -- WORKS
 drop policy if exists "Nashr etilgan asarlarni hamma o'qiydi" on public.works;
 create policy "Nashr etilgan asarlarni hamma o'qiydi"
   on public.works for select
-  using (status = 'published' or auth.uid() = author_id);
+  using (status = 'published' or auth.uid() = author_id or public.is_current_user_admin());
 
 drop policy if exists "Muallif asar qo'sha oladi" on public.works;
 create policy "Muallif asar qo'sha oladi"
   on public.works for insert
-  with check (auth.uid() = author_id);
+  with check (
+    (auth.uid() = author_id and is_official = false and is_premium = false)
+    or public.is_current_user_admin()
+  );
 
 drop policy if exists "Muallif o'z asarini tahrirlaydi" on public.works;
 create policy "Muallif o'z asarini tahrirlaydi"
   on public.works for update
-  using (auth.uid() = author_id)
-  with check (auth.uid() = author_id);
+  using (auth.uid() = author_id or public.is_current_user_admin())
+  with check (auth.uid() = author_id or public.is_current_user_admin());
 
 drop policy if exists "Muallif o'z asarini o'chiradi" on public.works;
 create policy "Muallif o'z asarini o'chiradi"
   on public.works for delete
-  using (auth.uid() = author_id);
+  using (auth.uid() = author_id or public.is_current_user_admin());
 
 -- CHAPTERS
 drop policy if exists "Nashr etilgan asar boblarini hamma o'qiydi" on public.chapters;
@@ -246,7 +324,7 @@ create policy "Nashr etilgan asar boblarini hamma o'qiydi"
     exists (
       select 1 from public.works w
       where w.id = chapters.work_id
-        and (w.status = 'published' or w.author_id = auth.uid())
+        and (w.status = 'published' or w.author_id = auth.uid() or public.is_current_user_admin())
     )
   );
 
@@ -256,7 +334,7 @@ create policy "Muallif bob qo'sha oladi"
   with check (
     exists (
       select 1 from public.works w
-      where w.id = chapters.work_id and w.author_id = auth.uid()
+      where w.id = chapters.work_id and (w.author_id = auth.uid() or public.is_current_user_admin())
     )
   );
 
@@ -266,7 +344,7 @@ create policy "Muallif bobni tahrirlaydi"
   using (
     exists (
       select 1 from public.works w
-      where w.id = chapters.work_id and w.author_id = auth.uid()
+      where w.id = chapters.work_id and (w.author_id = auth.uid() or public.is_current_user_admin())
     )
   );
 
@@ -276,7 +354,7 @@ create policy "Muallif bobni o'chiradi"
   using (
     exists (
       select 1 from public.works w
-      where w.id = chapters.work_id and w.author_id = auth.uid()
+      where w.id = chapters.work_id and (w.author_id = auth.uid() or public.is_current_user_admin())
     )
   );
 
@@ -317,7 +395,7 @@ create policy "Tizimga kirgan foydalanuvchi izoh qoldiradi"
 
 drop policy if exists "Foydalanuvchi o'z izohini o'chiradi" on public.comments;
 create policy "Foydalanuvchi o'z izohini o'chiradi"
-  on public.comments for delete using (auth.uid() = user_id);
+  on public.comments for delete using (auth.uid() = user_id or public.is_current_user_admin());
 
 -- READING_PROGRESS
 drop policy if exists "Foydalanuvchi o'z o'qish tarixini ko'radi" on public.reading_progress;
@@ -352,7 +430,6 @@ insert into storage.buckets (id, name, public)
 values ('audio', 'audio', true)
 on conflict (id) do nothing;
 
--- Muqova rasmlari uchun ruxsatlar
 drop policy if exists "Muqovalarni hamma ko'ra oladi" on storage.objects;
 create policy "Muqovalarni hamma ko'ra oladi"
   on storage.objects for select using (bucket_id in ('covers', 'avatars', 'audio'));

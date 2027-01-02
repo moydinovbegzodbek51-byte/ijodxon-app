@@ -1,17 +1,20 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/theme.dart';
 import '../core/utils.dart';
 import '../models/work.dart';
 import '../providers/app_providers.dart';
 import '../widgets/auth_prompt_dialog.dart';
 import '../widgets/book_cover.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/official_badge.dart';
 import 'author_profile_screen.dart';
 import 'reader_screen.dart';
 import 'work_editor_screen.dart';
 
-/// Asar tafsilotlari ekrani: muqova, muallif, tavsif, boblar, Audio bo'limi va izohlar.
+/// Asar tafsilotlari ekrani: Ijodxon rasmiy nishoni, haptic + animatsiyali yurak, boblar, Audio, izohlar.
 class WorkDetailScreen extends ConsumerStatefulWidget {
   const WorkDetailScreen({
     super.key,
@@ -30,6 +33,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
   final TextEditingController _commentController = TextEditingController();
   bool _sendingComment = false;
   bool _viewCounted = false;
+  double _heartScale = 1.0;
 
   @override
   void dispose() {
@@ -54,10 +58,17 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
       reason: "Asarni yoqtirish uchun tizimga kiring yoki hisob yarating.",
     );
     if (!allowed || !mounted) return;
+    HapticFeedback.lightImpact();
+    setState(() => _heartScale = 1.32);
+    Future.delayed(const Duration(milliseconds: 160), () {
+      if (mounted) setState(() => _heartScale = 1.0);
+    });
     try {
       await ref.read(userLibraryProvider.notifier).toggleLike(work.id);
     } catch (e) {
-      if (mounted) AppUtils.showMessage(context, AppUtils.friendlyError(e), isError: true);
+      if (mounted) {
+        AppUtils.showMessage(context, AppUtils.friendlyError(e), isError: true);
+      }
     }
   }
 
@@ -69,6 +80,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
       reason: "Asarni saqlanganlarga qo'shish uchun tizimga kiring.",
     );
     if (!allowed || !mounted) return;
+    HapticFeedback.selectionClick();
     try {
       final added =
           await ref.read(userLibraryProvider.notifier).toggleBookmark(work.id);
@@ -81,7 +93,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
         );
       }
     } catch (e) {
-      if (mounted) AppUtils.showMessage(context, AppUtils.friendlyError(e), isError: true);
+      if (mounted) {
+        AppUtils.showMessage(context, AppUtils.friendlyError(e), isError: true);
+      }
     }
   }
 
@@ -148,7 +162,8 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
         body: const EmptyStateView(
           icon: Icons.menu_book_outlined,
           title: 'Asar topilmadi',
-          subtitle: "Bu asar o'chirilgan yoki hali nashr etilmagan bo'lishi mumkin.",
+          subtitle:
+              "Bu asar o'chirilgan yoki hali nashr etilmagan bo'lishi mumkin.",
         ),
       );
     }
@@ -160,7 +175,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
       );
     }
 
-    final isOwner = authUser?.id == work.authorId;
+    final isOwner = authUser?.id == work.authorId && !work.isOfficial;
     final isLiked = libraryState.likedWorkIds.contains(work.id);
     final isBookmarked = libraryState.bookmarkIds.contains(work.id);
     final progress = libraryState.progressFor(work.id);
@@ -215,8 +230,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                           coverUrl: work.coverUrl,
                           seed: work.id,
                           width: 118,
-                          height: 172,
+                          height: 177, // 2:3 nisbat
                           borderRadius: 14,
+                          isOfficial: work.isOfficial,
                         ),
                         const SizedBox(width: 16),
                         Expanded(
@@ -227,14 +243,15 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                                 spacing: 6,
                                 runSpacing: 6,
                                 children: [
+                                  WorkOriginBadge(isOfficial: work.isOfficial),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
+                                      horizontal: 9,
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: colors.primary.withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(10),
+                                      color: colors.primary.withValues(alpha: 0.10),
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
                                       work.category,
@@ -247,13 +264,13 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                                   if (work.isDraft)
                                     Container(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
+                                        horizontal: 9,
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
                                         color: colors.secondary
                                             .withValues(alpha: 0.16),
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Text(
                                         'Qoralama',
@@ -268,39 +285,50 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                               const SizedBox(height: 10),
                               Text(
                                 work.title,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontFamily: 'serif',
-                                  fontSize: 22,
-                                  height: 1.2,
+                                style: AppTheme.serifStyle(
+                                  color: colors.onSurface,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.22,
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              // Bosiladigan muallif havolasi
+                              // Muallif (author_name yoki profil nomi)
                               InkWell(
                                 borderRadius: BorderRadius.circular(10),
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => AuthorProfileScreen(
-                                      authorId: work.authorId,
-                                      initialProfile: work.author,
-                                    ),
-                                  ),
-                                ),
+                                onTap: work.isOfficial
+                                    ? null
+                                    : () => Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) => AuthorProfileScreen(
+                                              authorId: work.authorId,
+                                              initialProfile: work.author,
+                                            ),
+                                          ),
+                                        ),
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 2),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       CircleAvatar(
                                         radius: 12,
-                                        backgroundColor:
-                                            colors.primary.withValues(alpha: 0.14),
+                                        backgroundColor: work.isOfficial
+                                            ? WorkOriginBadge.gold
+                                                .withValues(alpha: 0.2)
+                                            : colors.primary
+                                                .withValues(alpha: 0.14),
                                         child: Text(
-                                          AppUtils.initialsFromName(work.authorName),
+                                          AppUtils.initialsFromName(
+                                            work.authorName,
+                                          ),
                                           style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w700,
-                                            color: colors.primary,
+                                            color: work.isOfficial
+                                                ? WorkOriginBadge.goldDark
+                                                : colors.primary,
                                           ),
                                         ),
                                       ),
@@ -315,23 +343,26 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                                           ),
                                         ),
                                       ),
-                                      Icon(
-                                        Icons.chevron_right_rounded,
-                                        size: 18,
-                                        color: colors.primary,
-                                      ),
+                                      if (!work.isOfficial)
+                                        Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: 18,
+                                          color: colors.primary,
+                                        ),
                                     ],
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 12),
                               Wrap(
-                                spacing: 14,
+                                spacing: 12,
                                 runSpacing: 6,
                                 children: [
                                   _MiniStat(
                                     icon: Icons.favorite_rounded,
-                                    color: isLiked ? Colors.redAccent : colors.secondary,
+                                    color: isLiked
+                                        ? Colors.redAccent
+                                        : colors.secondary,
                                     text: AppUtils.formatCount(work.likesCount),
                                   ),
                                   _MiniStat(
@@ -340,9 +371,14 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                                     text: AppUtils.formatCount(work.viewsCount),
                                   ),
                                   _MiniStat(
-                                    icon: Icons.menu_book_outlined,
+                                    icon: Icons.schedule_rounded,
                                     color: colors.onSurfaceVariant,
-                                    text: '${work.chapters.length} bob',
+                                    text: '~${work.readingTimeMinutes} daq',
+                                  ),
+                                  _MiniStat(
+                                    icon: Icons.translate_rounded,
+                                    color: colors.onSurfaceVariant,
+                                    text: work.languageLabel,
                                   ),
                                 ],
                               ),
@@ -353,7 +389,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // O'qish, Yoqtirish va Saqlash tugmalari
+                    // O'qish, Yoqtirish (animatsiyali yurak + haptic) va Saqlash tugmalari
                     Row(
                       children: [
                         Expanded(
@@ -366,7 +402,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                             icon: const Icon(Icons.menu_book_rounded),
                             label: Text(
                               progress != null
-                                  ? "Davom ettirish"
+                                  ? 'Davom ettirish'
                                   : "O'qishni boshlash",
                             ),
                           ),
@@ -381,16 +417,23 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                                 : null,
                           ),
                           onPressed: () => _handleToggleLike(work),
-                          icon: Icon(
-                            isLiked
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            color: isLiked ? Colors.redAccent : colors.onSurface,
+                          icon: AnimatedScale(
+                            scale: _heartScale,
+                            duration: const Duration(milliseconds: 180),
+                            curve: Curves.easeOutBack,
+                            child: Icon(
+                              isLiked
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              color:
+                                  isLiked ? Colors.redAccent : colors.onSurface,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         IconButton.filledTonal(
-                          tooltip: isBookmarked ? 'Saqlangandan olish' : 'Saqlash',
+                          tooltip:
+                              isBookmarked ? 'Saqlangandan olish' : 'Saqlash',
                           style: IconButton.styleFrom(
                             minimumSize: const Size(48, 48),
                             backgroundColor: isBookmarked
@@ -402,7 +445,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                             isBookmarked
                                 ? Icons.bookmark_rounded
                                 : Icons.bookmark_border_rounded,
-                            color: isBookmarked ? colors.primary : colors.onSurface,
+                            color: isBookmarked
+                                ? colors.primary
+                                : colors.onSurface,
                           ),
                         ),
                       ],
@@ -519,12 +564,16 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                                   : colors.onSurface,
                               child: Text(
                                 '${index + 1}',
-                                style: const TextStyle(fontWeight: FontWeight.w700),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             title: Text(
                               chapter.title,
-                              style: textTheme.titleSmall?.copyWith(
+                              style: AppTheme.serifStyle(
+                                color: colors.onSurface,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -555,7 +604,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                       },
                     ),
 
-              // 2. Audio versiya placeholder (kelajakda audio_url uchun tayyor)
+              // 2. Audio versiya placeholder
               _AudioPlaceholderTab(work: work),
 
               // 3. Izohlar
@@ -569,6 +618,9 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                         icon: Icons.error_outline_rounded,
                         title: "Izohlarni yuklab bo'lmadi",
                         subtitle: AppUtils.friendlyError(e),
+                        actionLabel: 'Qayta urinish',
+                        onAction: () =>
+                            ref.invalidate(workCommentsProvider(work.id)),
                       ),
                       data: (comments) {
                         if (comments.isEmpty) {
@@ -582,7 +634,8 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                         return ListView.separated(
                           padding: const EdgeInsets.all(16),
                           itemCount: comments.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
                           itemBuilder: (context, index) {
                             final comment = comments[index];
                             final canDelete = authUser?.id == comment.userId;
@@ -628,7 +681,8 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                                                 ),
                                                 style: textTheme.labelSmall
                                                     ?.copyWith(
-                                                  color: colors.onSurfaceVariant,
+                                                  color:
+                                                      colors.onSurfaceVariant,
                                                 ),
                                               ),
                                             ],
@@ -686,7 +740,7 @@ class _WorkDetailScreenState extends ConsumerState<WorkDetailScreen> {
                               minLines: 1,
                               maxLines: 3,
                               decoration: const InputDecoration(
-                                hintText: "Fikringizni yozing...",
+                                hintText: 'Fikringizni yozing...',
                                 contentPadding: EdgeInsets.symmetric(
                                   horizontal: 14,
                                   vertical: 10,
@@ -788,7 +842,8 @@ class _AudioPlaceholderTab extends StatelessWidget {
               chapter.hasAudio
                   ? Icons.play_circle_fill_rounded
                   : Icons.hourglass_empty_rounded,
-              color: chapter.hasAudio ? colors.primary : colors.onSurfaceVariant,
+              color:
+                  chapter.hasAudio ? colors.primary : colors.onSurfaceVariant,
             ),
             title: Text(chapter.title),
             subtitle: Text(
@@ -800,7 +855,7 @@ class _AudioPlaceholderTab extends StatelessWidget {
               AppUtils.showMessage(
                 context,
                 chapter.hasAudio
-                    ? "Audio pleyer keyingi yangilanishda faollashtiriladi."
+                    ? 'Audio pleyer keyingi yangilanishda faollashtiriladi.'
                     : "Bu bob uchun audio versiya tez orada qo'shiladi.",
               );
             },
@@ -827,11 +882,11 @@ class _MiniStat extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: color),
+        Icon(icon, size: 14.5, color: color),
         const SizedBox(width: 4),
         Text(
           text,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
         ),
